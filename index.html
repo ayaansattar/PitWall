@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Strategy Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="flag" aria-hidden="true"></span>
+    <div>
+      <h1>F1 Race Strategy &amp; Season Explorer</h1>
+      <p class="sub">Hybrid era, 2014–2024 · Kaggle / Ergast data</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <a href="#season" role="tab" data-view="season">Season overview</a>
+    <a href="#race" role="tab" data-view="race">Race explorer</a>
+    <a href="#compare" role="tab" data-view="compare">Driver comparison</a>
+  </nav>
+</header>
+
+<section class="bar" id="globalBar">
+  <label>Season <select id="seasonSel"></select></label>
+  <label>Race <select id="raceSel"></select></label>
+  <div class="chips" id="chips" aria-label="Selected drivers"></div>
+  <label class="add">+ Add driver <select id="addDriver"></select></label>
+  <span class="hint" id="chipHint"></span>
+</section>
+
+<main>
+<p id="loading" class="loading">Loading data…</p>
+
+<!-- ============ SEASON OVERVIEW ============ -->
+<section class="view" id="view-season" hidden>
+  <div class="viewhead">
+    <h2 id="seasonTitle"></h2>
+    <div class="controls">
+      <span class="seg" role="group" aria-label="Metric">
+        <button data-metric="pts" class="on">Points</button><button data-metric="wins">Wins</button>
+      </span>
+      <label>Team <select id="teamSel"></select></label>
+    </div>
+  </div>
+  <div class="grid g2">
+    <article class="card">
+      <h3>Constructor comparison</h3>
+      <p class="note" id="consNote">Final standings. Click a team to filter.</p>
+      <div id="consBars" class="bars"></div>
+    </article>
+    <article class="card">
+      <h3>Driver standings</h3>
+      <p class="note">Click a driver to add or remove them from the race views.</p>
+      <div id="h2h"></div>
+      <div class="scroll tablebox"><table id="driverTable" class="tbl"></table></div>
+    </article>
+    <article class="card">
+      <h3>Competitive balance</h3>
+      <p class="note">Champion constructor's points ÷ all constructor points. Higher means more dominant. Click a season to open it.</p>
+      <div class="fig" id="balanceFig"><svg></svg></div>
+      <p class="caveat">Points systems and race counts change between seasons, so compare shares, not totals.</p>
+    </article>
+    <article class="card">
+      <h3>Race results</h3>
+      <p class="note" id="resNote"></p>
+      <div class="controls tight">
+        <label>Show <select id="resScope"><option value="race">Selected race</option><option value="season">Whole season</option></select></label>
+      </div>
+      <div class="scroll tablebox"><table id="resTable" class="tbl"></table></div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ RACE EXPLORER ============ -->
+<section class="view" id="view-race" hidden>
+  <div class="viewhead">
+    <h2 id="raceTitle"></h2>
+    <div class="controls">
+      <span class="pill" id="rangePill"></span>
+      <button id="resetRange" class="btn">Reset to full race</button>
+      <a href="#compare" class="btn primary">Compare drivers ›</a>
+    </div>
+  </div>
+  <div class="grid race">
+    <article class="card wide">
+      <h3>Running order</h3>
+      <p class="note">Lap 0 is the starting grid. Grey lines are the rest of the field. <b>Drag</b> across the chart to select laps; <b>click a pit marker</b> to select the laps around that stop; click any line to add that driver.</p>
+      <div class="legend" id="raceLegend"></div>
+      <div class="fig tall" id="orderFig"><svg></svg></div>
+      <h3 class="sub3">Pit stops</h3>
+      <div class="fig short" id="pitFig"><svg></svg></div>
+    </article>
+    <aside class="side">
+      <article class="card">
+        <h3>Selected point</h3>
+        <div id="pointCard" class="pointcard"><p class="note">Hover the chart for details. Click a pit marker to pin it here.</p></div>
+      </article>
+      <article class="card">
+        <h3>Race story</h3>
+        <p class="note">Lead changes, and each selected driver's position just before and two laps after every stop. Timing alone does not prove the stop caused the change.</p>
+        <ol id="story" class="story"></ol>
+      </article>
+    </aside>
+    <article class="card wide">
+      <h3>Race results</h3>
+      <p class="note">Official classification. Click a row to add or remove a driver.</p>
+      <div class="scroll tablebox"><table id="raceResults" class="tbl"></table></div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ DRIVER COMPARISON ============ -->
+<section class="view" id="view-compare" hidden>
+  <div class="viewhead">
+    <h2 id="cmpTitle"></h2>
+    <div class="controls">
+      <a href="#race" class="btn">‹ Race explorer</a>
+      <span class="seg" role="group" aria-label="X axis">
+        <button data-mode="race" class="on">Race laps</button><button data-mode="stint">Laps within stint</button>
+      </span>
+      <label class="check"><input type="checkbox" id="paceFilter" checked> Hide lap 1, pit laps and the lap after</label>
+      <button id="resetCmp" class="btn">Reset selection</button>
+    </div>
+  </div>
+  <p class="notice" id="filterNotice">Pace filter on: lap 1, recorded pit laps and the lap after each stop are hidden, so lines show ordinary racing pace. Gaps are hidden laps.</p>
+  <div class="grid race">
+    <article class="card wide">
+      <h3 id="paceHead">Lap time comparison</h3>
+      <p class="note" id="paceNote"></p>
+      <div class="stintpick" id="stintPick"></div>
+      <div class="legend" id="cmpLegend"></div>
+      <div class="fig tall" id="paceFig"><svg></svg></div>
+      <p class="caveat">Ringed points are unusually slow laps (more than 5% slower than that driver's median racing lap). The data can't tell whether traffic, a mistake or a safety car caused them; a slow lap shared by the whole field usually points to a safety car.</p>
+    </article>
+    <aside class="side">
+      <article class="card">
+        <h3>Reading the charts</h3>
+        <dl class="gloss">
+          <dt>Stint</dt><dd>The stretch of laps between pit stops. Here a stint ends on the recorded pit lap.</dd>
+          <dt>Undercut</dt><dd>Pitting before a rival so fresh tires gain time while the rival stays out.</dd>
+          <dt>Drop-off</dt><dd>The trend in lap time across a stint, in seconds per lap. Positive means getting slower. Fuel burn makes cars faster as a race goes on, so this is not pure tire wear.</dd>
+          <dt>Limits</dt><dd>Tire compounds are not in this dataset, and pit timing alone doesn't prove why positions changed.</dd>
+        </dl>
+      </article>
+    </aside>
+    <article class="card wide">
+      <h3>Stint summary</h3>
+      <p class="note" id="sumNote"></p>
+      <div class="scroll tablebox"><table id="stintTable" class="tbl"></table></div>
+    </article>
+  </div>
+</section>
+</main>
+
+<div id="tip" class="tip" role="status" hidden></div>
+<footer class="foot">Data: Rohan Rao, <a href="https://www.kaggle.com/datasets/rohanrao/formula-1-world-championship-1950-2020">Formula 1 World Championship (1950–2024)</a>, Kaggle, sourced from the Ergast API. CS571 semester project: Ayaan Sattar, Taha Kiani, Saim Naushad.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
