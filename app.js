@@ -9,7 +9,7 @@ const S = {
   drivers: [], colors: {}, range: null, pinned: null,
   mode: "race", stintSel: {}, filter: true,
 };
-const raceCache = new Map();
+const raceCache = new Map(), seasonLaps = new Map();
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sec = ms => ms == null ? "–" : (ms / 1000).toFixed(3) + " s";
@@ -56,7 +56,10 @@ function toggleDriver(d) { S.drivers.includes(d) ? removeDriver(d) : addDriver(d
 // ---------- race data ----------
 async function getRace(id) {
   if (raceCache.has(id)) return raceCache.get(id);
-  const raw = await fetch(`data/races/${id}.json`).then(r => { if (!r.ok) throw new Error("no lap data"); return r.json(); });
+  const yr = S.season;
+  if (!seasonLaps.has(yr)) seasonLaps.set(yr, fetch(`data/laps/${yr}.json`).then(r => { if (!r.ok) throw new Error("no lap data"); return r.json(); }));
+  const raw = (await seasonLaps.get(yr))[id];
+  if (!raw) throw new Error("no lap data");
   const R = { id, by: {}, pits: {}, stints: {}, med: {}, maxLap: 0 };
   for (const [k, v] of Object.entries(raw.drivers)) {
     const d = +k, m = new Map();
