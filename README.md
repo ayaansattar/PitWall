@@ -2,6 +2,8 @@
 
 CS571 semester project: Ayaan Sattar, Taha Kiani, Saim Naushad.
 
+**Live dashboard:** https://ayaansattar.github.io/PitWall/
+
 An interactive dashboard for exploring Formula 1's hybrid era (2014–2024). It has three linked views:
 
 - **Season overview**: headline numbers (champions, the champion team's share of points, different winners), "storylines" that link to their evidence, constructor points or wins, driver standings with a teammate head-to-head, competitive balance across seasons (the champion constructor's share of all points), and a sortable race-results table for finding standout drives.
@@ -20,6 +22,19 @@ The dashboard is a static site at the root of this repository (`index.html`, `st
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
+
+On load it opens the 2024 Italian GP with Leclerc and Piastri selected. Use **Start here** for guided questions, or switch views from the top bar.
+
+### Repository contents
+
+| Path | What it is |
+|---|---|
+| `index.html` | Page shell with the three views |
+| `style.css` | Layout, light/dark themes, driver colour palette |
+| `app.js` | All dashboard logic and D3 charts |
+| `data/meta.json` | Seasons, races, standings, results |
+| `data/laps/<season>.json` | Lap-by-lap positions, lap times and pit stops |
+| `prep/prep.py` | Script that builds `data/` from the Kaggle CSVs |
 
 **Hosting:** push this repository to GitHub and turn on GitHub Pages (Settings → Pages → deploy from branch `main`, folder `/ (root)`). Netlify also works: drag the repository folder onto app.netlify.com/drop.
 
