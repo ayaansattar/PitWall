@@ -4,11 +4,13 @@ CS571 semester project: Ayaan Sattar, Taha Kiani, Saim Naushad.
 
 An interactive dashboard for exploring Formula 1's hybrid era (2014–2024). It has three linked views:
 
-- **Season overview**: constructor points or wins, driver standings with a teammate head-to-head, competitive balance across seasons (the champion constructor's share of all points), and a sortable race-results table for finding standout drives.
-- **Race explorer**: lap-by-lap running order with pit stops, lead changes, a pit-stop timeline on the same lap axis, a "race story" list, and the official results.
-- **Driver comparison**: lap-time lines for the selected laps, an optional racing-pace filter, an aligned-stint mode, flags on unusually slow laps, and a stint summary with median pace and drop-off.
+- **Season overview**: headline numbers (champions, the champion team's share of points, different winners), "storylines" that link to their evidence, constructor points or wins, driver standings with a teammate head-to-head, competitive balance across seasons (the champion constructor's share of all points), and a sortable race-results table for finding standout drives.
+- **Race explorer**: a podium and one-line race summary, a lap-by-lap running order with pit stops and lead changes, a timing tower with a lap slider and race replay, a pit-stop timeline and a stint chart for the whole field on the same lap axis, a "race story" list, and the official results.
+- **Driver comparison**: lap-time lines for the selected laps, an optional racing-pace filter, an aligned-stint mode, flags on unusually slow laps, a gap-to-the-leader chart, a stint summary with median pace and drop-off, and a CSV download of the laps shown.
 
 Selections (season, race, drivers, lap range) carry across all three views. Each driver keeps the same colour everywhere.
+
+The landing view has a **Start here** guide for the three personas from our proposal: a new fan, a journalist or creator, and a strategy analyst. Each persona gets one-click questions that open the view that answers them. Other features: a plain-language glossary (the **?** button), a light/dark toggle, and **Copy link to this view**, which shares the current season, race, drivers and lap range as a URL.
 
 ## Run it
 
